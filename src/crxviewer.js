@@ -2158,7 +2158,7 @@ function loadNonCrxUrlInViewer(url, human_readable_name, onHasBlob, onHasNoBlob)
         x.open('GET', requestUrl);
 //#if OPERA
         // Required for access to addons.opera.com, see get_equivalent_download_url
-        if (requestUrl.startsWith('https://cors-anywhere.herokuapp.com/')) {
+        if (requestUrl.startsWith(CORS_PROXY_PREFIX)) {
             x.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         }
 //#endif
