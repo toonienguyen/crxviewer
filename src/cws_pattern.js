@@ -259,6 +259,12 @@ function is_cors_enabled_download_url(url) {
     return false;
 }
 
+// URL của Cloudflare Worker dùng làm CORS proxy trung gian (thay thế
+// cors-anywhere.herokuapp.com đã ngừng hoạt động). Đổi giá trị này thành
+// domain Worker thật của bạn sau khi deploy, ví dụ:
+// 'https://crxviewer-cors-proxy.<tên-tài-khoản>.workers.dev/?url='
+var CORS_PROXY_PREFIX = 'https://crxviewer-cors-proxy.example.workers.dev/?url=';
+
 // Some environments enforce restrictions on the URLs that can be accessed.
 // This function rewrites the input URL to one that should serve exactly the
 // same result as the requested URL, sans restrictions.
@@ -266,8 +272,8 @@ function get_equivalent_download_url(url) {
     var requestUrl = url;
 //#if WEB
     if (/^https?:/.test(url) && !is_cors_enabled_download_url(url)) {
-        // Proxy request through CORS Anywhere.
-        requestUrl = 'https://cors-anywhere.herokuapp.com/' + url;
+        // Proxy request qua Cloudflare Worker.
+        requestUrl = CORS_PROXY_PREFIX + encodeURIComponent(url);
     }
 //#endif
 //#if OPERA
@@ -280,7 +286,7 @@ function get_equivalent_download_url(url) {
     // and then download the crx from https://addons-extensions.operacdn.com/media/direct/*/*/*.crx
     // ... but we are given the slug of the store listing, not the extension ID, so we cannot use this.
     if (ows_download_pattern.test(url)) {
-        requestUrl = 'https://cors-anywhere.herokuapp.com/' + url;
+        requestUrl = CORS_PROXY_PREFIX + encodeURIComponent(url);
     }
 //#endif
     return requestUrl;
