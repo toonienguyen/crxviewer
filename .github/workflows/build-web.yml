@@ -1,0 +1,49 @@
+name: Build web demo and publish
+
+# Chạy khi có push lên master (bao gồm cả khi bạn bấm "Sync fork" trên GitHub,
+# vì hành động đó tạo ra một commit/push mới trên master của fork).
+# Cũng cho phép bấm chạy tay từ tab Actions ("Run workflow").
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+
+      - name: Cài Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cài dependency (less, shelljs)
+        run: npm install
+
+      - name: Build bản web (node make.js web)
+        run: node make.js web
+
+      - name: Chèn index.html (landing page) vào bản build
+        # index.html cần được commit sẵn 1 lần ở gốc repo (ví dụ thư mục web-extra/).
+        # Bước này copy nó vào dist/web/ sau khi build xong, vì make.js gốc
+        # không biết về file này.
+        run: |
+          if [ -f "web-extra/index.html" ]; then
+            cp web-extra/index.html dist/web/index.html
+          else
+            echo "::warning::Không thấy web-extra/index.html — bỏ qua, dùng crxviewer.html làm trang mặc định."
+          fi
+
+      - name: Publish dist/web lên branch gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/web
+          publish_branch: gh-pages
+          force_orphan: true
