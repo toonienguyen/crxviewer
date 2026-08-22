@@ -263,7 +263,7 @@ function is_cors_enabled_download_url(url) {
 // cors-anywhere.herokuapp.com đã ngừng hoạt động). Đổi giá trị này thành
 // domain Worker thật của bạn sau khi deploy, ví dụ:
 // 'https://crxviewer-cors-proxy.<tên-tài-khoản>.workers.dev/?url='
-var CORS_PROXY_PREFIX = 'https://crxviewer-cors-proxy.example.workers.dev/?url=';
+var CORS_PROXY_PREFIX = 'https://crxviewer.nguyen-v-tu-9849.workers.dev/?url=';
 
 // Some environments enforce restrictions on the URLs that can be accessed.
 // This function rewrites the input URL to one that should serve exactly the
